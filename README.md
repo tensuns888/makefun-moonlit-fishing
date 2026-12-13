@@ -1,8 +1,8 @@
 # Moonline Night Fishing · 霓虹夜钓
 
 [![make.fun](https://make.fun/badge/best-fishing-game-20261213-1200.svg)](https://make.fun/bounty/best-fishing-game-20261213-1200)
-[![rank](https://make.fun/badge/best-fishing-game-20261213-1200/tensuns888/makefun-moonline-night-fishing/rank.svg)](https://make.fun/bounty/best-fishing-game-20261213-1200)
-[![reward](https://make.fun/badge/best-fishing-game-20261213-1200/tensuns888/makefun-moonline-night-fishing/reward.svg)](https://make.fun/bounty/best-fishing-game-20261213-1200)
+[![rank](https://make.fun/badge/best-fishing-game-20261213-1200/tensuns888/makefun-moonlit-fishing/rank.svg)](https://make.fun/bounty/best-fishing-game-20261213-1200)
+[![reward](https://make.fun/badge/best-fishing-game-20261213-1200/tensuns888/makefun-moonlit-fishing/reward.svg)](https://make.fun/bounty/best-fishing-game-20261213-1200)
 
 A calm-but-tense original fishing game under a full moon: cast a glowing neon
 line into the moonpath, watch fish shadows gather, strike on the bite, then

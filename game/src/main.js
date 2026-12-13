@@ -512,6 +512,38 @@ function drawSky() {
   [[-28, 12, 13], [22, -30, 9], [34, 30, 11], [-6, 44, 7], [8, 4, 6]].forEach(c => {
     ctx.beginPath(); ctx.arc(mx + c[0], my + c[1], c[2], 0, 6.29); ctx.fill();
   });
+  // aurora ribbons (the Aurora Eel's namesake) breathing over the ridge
+  for (let band = 0; band < 3; band++) {
+    const baseY = 92 + band * 34, amp = 26 - band * 5;
+    const grad = ctx.createLinearGradient(0, baseY - 46, 0, baseY + 58);
+    const hue = ['rgba(94,255,196,', 'rgba(110,220,255,', 'rgba(186,140,255,'][band];
+    grad.addColorStop(0, hue + '0)');
+    grad.addColorStop(0.45, hue + (0.22 - band * 0.045) + ')');
+    grad.addColorStop(1, hue + '0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    for (let x = -20; x <= W + 20; x += 32) {
+      const y = baseY + Math.sin(x * 0.0042 + S.t * 0.35 + band * 1.4) * amp
+        + Math.sin(x * 0.011 - S.t * 0.22) * 9;
+      x === -20 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    }
+    for (let x = W + 20; x >= -20; x -= 32) {
+      const y = baseY + 52 + Math.sin(x * 0.0042 + S.t * 0.35 + band * 1.4) * amp;
+      ctx.lineTo(x, y);
+    }
+    ctx.closePath(); ctx.fill();
+  }
+  // occasional shooting star, deterministic cycle
+  const cyc = S.t % 17;
+  if (cyc < 1.1) {
+    const f = cyc / 1.1, sx = 240 + f * 520, sy = 66 + f * 190;
+    const tail = ctx.createLinearGradient(sx, sy, sx - 130, sy - 48);
+    tail.addColorStop(0, 'rgba(255,255,255,' + (0.9 * (1 - f)) + ')');
+    tail.addColorStop(1, 'rgba(160,220,255,0)');
+    ctx.strokeStyle = tail; ctx.lineWidth = 2.6; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx - 130, sy - 48); ctx.stroke();
+    ctx.lineCap = 'butt';
+  }
   // drifting mist band
   ctx.fillStyle = 'rgba(150,205,240,0.07)';
   for (let i = 0; i < 4; i++) {
@@ -588,6 +620,63 @@ function drawLake() {
     ctx.fillRect(x, y, 9 + (i % 4) * 5, 1.8);
   }
   ctx.globalAlpha = 1;
+  // slow wave bands rolling toward the dock
+  for (let i = 0; i < 9; i++) {
+    const f = i / 9, y = HORIZON + 26 + f * (H - HORIZON - 60)
+      + Math.sin(S.t * 0.8 + i * 1.3) * 3;
+    ctx.globalAlpha = 0.05 + f * 0.10;
+    ctx.strokeStyle = '#9fd8f4'; ctx.lineWidth = 1.4 + f * 1.6;
+    ctx.beginPath();
+    for (let x = 0; x <= W; x += 42) {
+      const yy = y + Math.sin(x * 0.012 + S.t * 1.1 + i * 2.1) * (2 + f * 4);
+      x === 0 ? ctx.moveTo(x, yy) : ctx.lineTo(x, yy);
+    }
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+  // lily pads with moonlit rims and two night blooms
+  [[618, 716, 30], [692, 748, 22], [1096, 700, 34], [1178, 744, 24], [560, 762, 18]]
+    .forEach((pad, i) => {
+      const bob = Math.sin(S.t * 1.2 + i * 1.9) * 2.2;
+      ctx.fillStyle = '#0c3527';
+      ctx.beginPath(); ctx.ellipse(pad[0], pad[1] + bob, pad[2], pad[2] * 0.30, 0, 0.35, 5.95);
+      ctx.lineTo(pad[0], pad[1] + bob); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = 'rgba(168,230,190,0.45)'; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.ellipse(pad[0], pad[1] + bob, pad[2], pad[2] * 0.30, 0, 3.4, 5.6);
+      ctx.stroke();
+      if (i % 2 === 0) { // pale lotus bloom
+        ctx.fillStyle = '#f6c9dd';
+        for (let petal = -1; petal <= 1; petal++) {
+          ctx.beginPath();
+          ctx.ellipse(pad[0] + petal * 6, pad[1] + bob - 6, 4.6, 8.5, petal * 0.5, 0, 6.29);
+          ctx.fill();
+        }
+        ctx.fillStyle = '#ffe9a3';
+        ctx.beginPath(); ctx.arc(pad[0], pad[1] + bob - 5, 3, 0, 6.29); ctx.fill();
+      }
+    });
+  // reed beds framing the foreground corners, swaying
+  ctx.lineCap = 'round';
+  [[1246, 800], [1218, 800], [1272, 800], [34, 800], [62, 800]].forEach((base, i) => {
+    for (let blade = 0; blade < 5; blade++) {
+      const sway = Math.sin(S.t * 1.05 + i * 1.7 + blade) * 7;
+      const hgt = 96 + ((i * 37 + blade * 53) % 70);
+      ctx.strokeStyle = blade % 2 ? '#07281d' : '#0a3527';
+      ctx.lineWidth = 3.4;
+      ctx.beginPath();
+      ctx.moveTo(base[0] + blade * 7 - 14, base[1]);
+      ctx.quadraticCurveTo(base[0] + blade * 7 - 14 + sway * 0.4, base[1] - hgt * 0.6,
+        base[0] + blade * 7 - 14 + sway, base[1] - hgt);
+      ctx.stroke();
+      if (blade === 2) { // cattail head
+        ctx.fillStyle = '#3a2413';
+        ctx.beginPath();
+        ctx.ellipse(base[0] + sway, base[1] - hgt + 12, 4.4, 15, sway * 0.01, 0, 6.29);
+        ctx.fill();
+      }
+    }
+  });
+  ctx.lineCap = 'butt';
   // fireflies
   for (const f of fireflies) {
     const x = f.x + Math.sin(S.t * f.s + f.p) * 26;
@@ -756,30 +845,152 @@ function drawAngler() {
   ctx.beginPath(); ctx.moveTo(16 + lean, -168); ctx.lineTo(38, -104); ctx.stroke();
   ctx.lineCap = 'butt';
   ctx.restore();
-  // rod (bent quad) from hands to tip
+  // rod: a real tapered blank, not a uniform stick. Sampled along the
+  // bend curve so width can taper butt->tip; cork grip, reel seat,
+  // ferrule joints, guide rings with the line threaded through them,
+  // and a blank material per rod tier.
   const tip = rodTip();
-  const ctrl = { x: (hands.x + tip.x) / 2 + 26, y: (hands.y + tip.y) / 2 - 58 };
-  ctx.strokeStyle = '#0a1626'; ctx.lineWidth = 6; ctx.lineCap = 'round';
-  ctx.beginPath(); ctx.moveTo(hands.x - 26, hands.y + 22);
-  ctx.quadraticCurveTo(ctrl.x, ctrl.y, tip.x, tip.y); ctx.stroke();
-  ctx.strokeStyle = S.rod >= 3 ? 'rgba(126,231,255,0.95)' : 'rgba(190,225,255,0.75)';
-  ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.moveTo(hands.x - 26, hands.y + 20);
-  ctx.quadraticCurveTo(ctrl.x, ctrl.y - 2, tip.x, tip.y - 1); ctx.stroke();
+  const butt = { x: hands.x - 28, y: hands.y + 24 };
+  // bend concentrates toward the tip half under load (reeling), and
+  // the whole blank bows back while charging a cast
+  const load = S.phase === 'reeling' ? S.tension / 100
+    : S.phase === 'charging' ? -S.power / 130 : 0;
+  const ctrl = {
+    x: (hands.x + tip.x) / 2 + 26 + load * 34,
+    y: (hands.y + tip.y) / 2 - 58 + load * 30,
+  };
+  const rp = t => { // point on the rod curve
+    const u = 1 - t;
+    return {
+      x: u * u * butt.x + 2 * u * t * ctrl.x + t * t * tip.x,
+      y: u * u * butt.y + 2 * u * t * ctrl.y + t * t * tip.y,
+    };
+  };
+  const rn = t => { // unit normal (pointing up-left, moon side)
+    const a = rp(Math.max(0, t - 0.01)), b = rp(Math.min(1, t + 0.01));
+    const dx = b.x - a.x, dy = b.y - a.y, m = Math.hypot(dx, dy) || 1;
+    return { x: dy / m, y: -dx / m };
+  };
+  const seg = (t0, t1, w0, w1, style) => { // tapered stroke along curve
+    const n = Math.max(2, Math.round((t1 - t0) * 40));
+    ctx.strokeStyle = style; ctx.lineCap = 'round';
+    let prev = rp(t0);
+    for (let i = 1; i <= n; i++) {
+      const t = t0 + (t1 - t0) * i / n, p = rp(t);
+      ctx.lineWidth = w0 + (w1 - w0) * (i - 0.5) / n;
+      ctx.beginPath(); ctx.moveTo(prev.x, prev.y); ctx.lineTo(p.x, p.y); ctx.stroke();
+      prev = p;
+    }
+    ctx.lineCap = 'butt';
+  };
+  const BLANK = [
+    { body: '#6e4a2c', sheen: 'rgba(255,214,160,0.5)' },   // pine
+    { body: '#a8843f', sheen: 'rgba(255,232,170,0.55)' },  // bamboo
+    { body: '#1d3247', sheen: 'rgba(140,200,255,0.6)' },   // carbon
+    { body: '#14344a', sheen: 'rgba(126,231,255,0.95)' },  // moonline
+  ][S.rod];
+  // cork grip (butt -> front hand) with wrap rings + butt cap
+  seg(0, 0.17, 10.5, 8.6, '#5d4128');
+  seg(0.012, 0.16, 7.6, 6.2, '#7d5a36');
+  [0.04, 0.075, 0.11, 0.145].forEach(t => {
+    const p = rp(t), nrm = rn(t);
+    ctx.strokeStyle = 'rgba(30,18,8,0.55)'; ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(p.x - nrm.x * 4.4, p.y - nrm.y * 4.4);
+    ctx.lineTo(p.x + nrm.x * 4.4, p.y + nrm.y * 4.4); ctx.stroke();
+  });
+  const bp = rp(0), bn = rn(0);
+  ctx.strokeStyle = '#101c28'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(bp.x - bn.x * 4.6, bp.y - bn.y * 4.6);
+  ctx.lineTo(bp.x + bn.x * 4.6, bp.y + bn.y * 4.6); ctx.stroke();
+  ctx.strokeStyle = '#c9a24b'; ctx.lineWidth = 2;
+  const bp2 = rp(0.022), bn2 = rn(0.022);
+  ctx.beginPath();
+  ctx.moveTo(bp2.x - bn2.x * 4.8, bp2.y - bn2.y * 4.8);
+  ctx.lineTo(bp2.x + bn2.x * 4.8, bp2.y + bn2.y * 4.8); ctx.stroke();
   ctx.lineCap = 'butt';
-  // spinning reel: foot on the rod, spool with wound line, crank handle
-  const rx = hands.x + 6, ry = hands.y + 18;
-  ctx.strokeStyle = '#0a1626'; ctx.lineWidth = 4; ctx.lineCap = 'round';
-  ctx.beginPath(); ctx.moveTo(hands.x - 2, hands.y + 6); ctx.lineTo(rx, ry - 8); ctx.stroke();
+  // reel seat: dark metal sleeve + silver locking rings
+  seg(0.17, 0.225, 8.2, 7.4, '#16242f');
+  [0.178, 0.216].forEach(t => {
+    const p = rp(t), nrm = rn(t);
+    ctx.strokeStyle = '#b9d9ea'; ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(p.x - nrm.x * 4.1, p.y - nrm.y * 4.1);
+    ctx.lineTo(p.x + nrm.x * 4.1, p.y + nrm.y * 4.1); ctx.stroke();
+  });
+  // decorative thread wrap above the seat
+  seg(0.225, 0.262, 6.4, 5.9, S.rod >= 3 ? '#1b8574' : '#8a6a2f');
+  // blank: thick at the butt, hair-thin at the tip
+  if (S.rod >= 3) { ctx.shadowColor = 'rgba(126,231,255,0.8)'; ctx.shadowBlur = 9; }
+  seg(0.262, 1, 5.6, 1.1, BLANK.body);
+  ctx.shadowBlur = 0;
+  // moon sheen riding the top edge of the blank, fading to the tip
+  ctx.lineCap = 'round';
+  let prevS = null;
+  for (let i = 0; i <= 24; i++) {
+    const t = 0.27 + 0.72 * i / 24, p = rp(t), nrm = rn(t);
+    const w = (5.6 + (1.1 - 5.6) * (t - 0.262) / 0.738) / 2;
+    const q = { x: p.x + nrm.x * w * 0.72, y: p.y + nrm.y * w * 0.72 };
+    if (prevS) {
+      ctx.strokeStyle = BLANK.sheen;
+      ctx.lineWidth = Math.max(0.5, 1.7 * (1 - t) + 0.4);
+      ctx.beginPath(); ctx.moveTo(prevS.x, prevS.y); ctx.lineTo(q.x, q.y); ctx.stroke();
+    }
+    prevS = q;
+  }
+  ctx.lineCap = 'butt';
+  // bamboo nodes / ferrule joints: darker band + bright ring
+  const joints = S.rod === 1 ? [0.36, 0.5, 0.64, 0.78, 0.9] : [0.52, 0.76];
+  joints.forEach(t => {
+    const p = rp(t), nrm = rn(t);
+    const w = (5.6 + (1.1 - 5.6) * (t - 0.262) / 0.738) / 2 + 0.7;
+    ctx.strokeStyle = S.rod === 1 ? 'rgba(70,48,16,0.8)' : 'rgba(10,20,30,0.85)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(p.x - nrm.x * w, p.y - nrm.y * w);
+    ctx.lineTo(p.x + nrm.x * w, p.y + nrm.y * w); ctx.stroke();
+    ctx.strokeStyle = 'rgba(220,240,255,0.5)'; ctx.lineWidth = 1.1;
+    const p2 = rp(t + 0.012), n2 = rn(t + 0.012);
+    ctx.beginPath();
+    ctx.moveTo(p2.x - n2.x * w, p2.y - n2.y * w);
+    ctx.lineTo(p2.x + n2.x * w, p2.y + n2.y * w); ctx.stroke();
+  });
+  // guide rings hanging under the blank, shrinking toward the tip
+  const guides = [[0.36, 5.9], [0.54, 5.0], [0.69, 4.3], [0.82, 3.6], [0.93, 2.9]]
+    .map(([t, r]) => {
+      const p = rp(t), nrm = rn(t);
+      const stem = r + 2.5;
+      return { t, r, x: p.x - nrm.x * stem, y: p.y - nrm.y * stem, bx: p.x, by: p.y };
+    });
+  guides.forEach(g => {
+    ctx.strokeStyle = '#2a3d4d'; ctx.lineWidth = 2; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(g.bx, g.by); ctx.lineTo(g.x, g.y); ctx.stroke();
+    ctx.lineCap = 'butt';
+    ctx.strokeStyle = 'rgba(207,232,247,0.85)'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(g.x, g.y, g.r, 0, 6.29); ctx.stroke();
+    ctx.strokeStyle = 'rgba(120,180,220,0.55)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(g.x, g.y, g.r * 0.62, 0, 6.29); ctx.stroke();
+  });
+  // tip-top guide
+  ctx.strokeStyle = '#cfe8f7'; ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.arc(tip.x, tip.y + 2.6, 2.7, 0, 6.29); ctx.stroke();
+  // spinning reel hung under the seat: foot, spool with wound line, crank
+  const seat = rp(0.2), sn = rn(0.2);
+  const rx = seat.x - sn.x * 19, ry = seat.y - sn.y * 19;
+  ctx.strokeStyle = '#0a1626'; ctx.lineWidth = 4.5; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(seat.x, seat.y); ctx.lineTo(rx, ry - 7); ctx.stroke();
   ctx.lineCap = 'butt';
   ctx.fillStyle = '#12314a';
   ctx.beginPath(); ctx.arc(rx, ry, 11, 0, 6.29); ctx.fill();
   ctx.strokeStyle = '#9fd8ff'; ctx.lineWidth = 1.8;
   ctx.beginPath(); ctx.arc(rx, ry, 11, 0, 6.29); ctx.stroke();
-  ctx.strokeStyle = 'rgba(217,255,242,0.85)'; ctx.lineWidth = 1.4; // wound line
+  ctx.strokeStyle = 'rgba(217,255,242,0.55)'; ctx.lineWidth = 1.3; // wound line
   [7.5, 5, 2.6].forEach(r => {
     ctx.beginPath(); ctx.arc(rx, ry, r, 0, 6.29); ctx.stroke();
   });
+  ctx.strokeStyle = 'rgba(215,236,247,0.8)'; ctx.lineWidth = 1.8; // bail arm
+  ctx.beginPath(); ctx.arc(rx, ry, 13.5, -2.5, 0.6); ctx.stroke();
   const crankA = S.holding ? S.t * 9 : 0.7; // crank arm + knob
   const kx = rx + Math.cos(crankA) * 17, ky = ry + Math.sin(crankA) * 17;
   ctx.strokeStyle = '#d7ecf7'; ctx.lineWidth = 2.6; ctx.lineCap = 'round';
@@ -787,6 +998,28 @@ function drawAngler() {
   ctx.lineCap = 'butt';
   ctx.fillStyle = '#c9a24b';
   ctx.beginPath(); ctx.arc(kx, ky, 4.2, 0, 6.29); ctx.fill();
+  // line threaded spool -> every guide -> tip (main line continues in
+  // drawLineAndFish from the tip to the bobber)
+  ctx.strokeStyle = S.rod >= 3 ? 'rgba(160,240,255,0.9)' : 'rgba(220,242,255,0.75)';
+  ctx.lineWidth = 1.1;
+  ctx.beginPath();
+  ctx.moveTo(rx + 4, ry - 9);
+  guides.forEach(g => ctx.lineTo(g.x, g.y));
+  ctx.lineTo(tip.x, tip.y + 2.6);
+  ctx.stroke();
+  // hands actually gripping: fists wrapped over grip and seat, finger arcs
+  [[0.085, 10.5], [0.185, 9.5]].forEach(([t, r]) => {
+    const p = rp(t), nrm = rn(t);
+    ctx.fillStyle = '#050d18';
+    ctx.beginPath(); ctx.ellipse(p.x, p.y, r, r * 0.82, -0.7, 0, 6.29); ctx.fill();
+    ctx.strokeStyle = 'rgba(126,231,255,0.4)'; ctx.lineWidth = 1.6;
+    for (let i = 0; i < 3; i++) {
+      const o = (i - 1) * r * 0.42;
+      ctx.beginPath();
+      ctx.arc(p.x + nrm.y * o * -1, p.y + nrm.x * o, r * 0.55, 2.4, 4.4);
+      ctx.stroke();
+    }
+  });
 }
 
 /* ---------------- drawing: fish, line, effects ---------------- */
@@ -818,6 +1051,22 @@ function drawFish(x, y, size, sp, angle, flip, alpha) {
   ctx.quadraticCurveTo(-L * 0.14, Hh * 0.60, -L * 0.5, 0);
   ctx.fill();
   ctx.shadowBlur = 0;
+  // moonlit rim along the back + soft outline so fish read against dark water
+  ctx.strokeStyle = 'rgba(6,20,34,0.55)'; ctx.lineWidth = Math.max(1.2, Hh * 0.045);
+  ctx.beginPath();
+  ctx.moveTo(-L * 0.5, 0);
+  ctx.quadraticCurveTo(-L * 0.12, -Hh * 0.62, L * 0.30, -Hh * 0.34);
+  ctx.quadraticCurveTo(L * 0.52, -Hh * 0.10, L * 0.52, 0);
+  ctx.quadraticCurveTo(L * 0.52, Hh * 0.16, L * 0.28, Hh * 0.40);
+  ctx.quadraticCurveTo(-L * 0.14, Hh * 0.60, -L * 0.5, 0);
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(214,242,255,0.75)'; ctx.lineWidth = Math.max(1.4, Hh * 0.06);
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(-L * 0.44, -Hh * 0.20);
+  ctx.quadraticCurveTo(-L * 0.10, -Hh * 0.60, L * 0.30, -Hh * 0.35);
+  ctx.stroke();
+  ctx.lineCap = 'butt';
   // species markings, clipped to the body silhouette
   if (sp.pattern) {
     ctx.save();
@@ -1308,6 +1557,12 @@ function drawToastPause() {
     text('Press P to resume · R to restart', 640, 428, 18, '#9fc6e4', 700, 'center');
   }
 }
+function drawVignette() {
+  const v = ctx.createRadialGradient(W / 2, H * 0.44, H * 0.42, W / 2, H * 0.52, H * 0.98);
+  v.addColorStop(0, 'rgba(1,6,16,0)');
+  v.addColorStop(1, 'rgba(1,6,16,0.42)');
+  ctx.fillStyle = v; ctx.fillRect(0, 0, W, H);
+}
 function draw() {
   S.buttons = [];
   drawSky();
@@ -1319,6 +1574,7 @@ function draw() {
   drawDock();
   drawAngler();
   drawLineAndFish();
+  drawVignette();
   drawHUD();
   drawLogPanel();
   drawShopPanel();

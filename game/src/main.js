@@ -53,6 +53,24 @@ const SPECIES = [
     body: '#ffe9a3', belly: '#fffbe8', fin: '#e8b93e', size: 1.45, kg: [2.5, 7.0], perKg: 190, fight: 1.55 },
   { id: 'eel',      name: 'Aurora Eel',      zh: '极光鳗',     rarity: 'legendary',
     body: '#3ef2b0', belly: '#d8fff0', fin: '#0e9f74', size: 1.5, kg: [1.0, 3.8],  perKg: 210, fight: 1.45, long: true },
+  { id: 'crucian',  name: 'Crucian Carp',    zh: '鲫鱼',       rarity: 'common',
+    body: '#8fae7d', belly: '#e6f0d2', fin: '#5d7d4c', size: 0.78, kg: [0.2, 1.1], perKg: 24, fight: 0.72, pattern: 'scales' },
+  { id: 'grasscarp',name: 'Grass Carp',      zh: '草鱼',       rarity: 'common',
+    body: '#6f9e6a', belly: '#eef3d8', fin: '#476b43', size: 1.18, kg: [1.0, 4.6], perKg: 20, fight: 0.98, pattern: 'scales' },
+  { id: 'bullhead', name: 'Yellow Bullhead', zh: '黄颡鱼',     rarity: 'common',
+    body: '#c9a24b', belly: '#f7e7bd', fin: '#8a6a24', size: 0.82, kg: [0.2, 1.3], perKg: 34, fight: 0.8, whiskers: true },
+  { id: 'trout',    name: 'Rainbow Trout',   zh: '虹鳟',       rarity: 'rare',
+    body: '#7fb6c9', belly: '#ffe9ec', fin: '#4a7d94', size: 1.0, kg: [0.6, 2.8],  perKg: 72, fight: 1.18, pattern: 'speckle' },
+  { id: 'mandarin', name: 'Mandarin Fish',   zh: '鳜鱼',       rarity: 'rare',
+    body: '#b59a4e', belly: '#f2e4bb', fin: '#6e5620', size: 0.98, kg: [0.5, 2.4], perKg: 78, fight: 1.08, pattern: 'bands' },
+  { id: 'bass',     name: 'Black Bass',      zh: '黑鲈',       rarity: 'rare',
+    body: '#3e6b4f', belly: '#dcebd2', fin: '#24402f', size: 1.08, kg: [0.7, 3.2], perKg: 64, fight: 1.22, pattern: 'stripe' },
+  { id: 'arowana',  name: 'Silver Arowana',  zh: '银龙鱼',     rarity: 'epic',
+    body: '#cfd8e6', belly: '#ffffff', fin: '#8fa3bd', size: 1.42, kg: [1.6, 5.4], perKg: 118, fight: 1.38, long: true, pattern: 'scales' },
+  { id: 'snakehead',name: 'Giant Snakehead', zh: '巨型乌鳢',   rarity: 'epic',
+    body: '#4b4a3a', belly: '#cbc39e', fin: '#2c2b20', size: 1.34, kg: [2.2, 7.2], perKg: 102, fight: 1.48, long: true, pattern: 'bands' },
+  { id: 'paddlefish',name: 'Phantom Paddlefish', zh: '幻影匙吻鲟', rarity: 'legendary',
+    body: '#a8c8e8', belly: '#f2f9ff', fin: '#5f87ad', size: 1.58, kg: [3.0, 9.0], perKg: 235, fight: 1.62, long: true, pattern: 'speckle' },
 ];
 const BAITS = [
   { name: 'Night Worms 夜蚯蚓',   cost: 0,   bite: 1.0,  luck: 1.0, desc: 'Trusty and free.' },
@@ -623,19 +641,51 @@ function drawDock() {
   ctx.fillStyle = '#0d0a06';
   ctx.beginPath(); ctx.moveTo(lx - 19, ly - 34); ctx.lineTo(lx, ly - 50); ctx.lineTo(lx + 19, ly - 34);
   ctx.closePath(); ctx.fill();
-  // bucket + tackle box
-  ctx.fillStyle = '#31566e';
+  // fish bucket: tapered metal pail, rim, side lugs, bail handle, water inside
+  const bucketG = ctx.createLinearGradient(424, 0, 482, 0);
+  bucketG.addColorStop(0, '#274b63'); bucketG.addColorStop(0.45, '#4d7d99');
+  bucketG.addColorStop(1, '#1d3a4f');
+  ctx.fillStyle = bucketG;
   ctx.beginPath();
-  ctx.moveTo(424, 618); ctx.lineTo(482, 618); ctx.lineTo(474, 656); ctx.lineTo(432, 656);
+  ctx.moveTo(424, 620); ctx.lineTo(482, 620); ctx.lineTo(474, 658); ctx.lineTo(432, 658);
   ctx.closePath(); ctx.fill();
-  ctx.fillStyle = '#9fd8ff';
-  ctx.beginPath(); ctx.ellipse(453, 618, 29, 6.5, 0, 0, 6.29); ctx.fill();
-  ctx.strokeStyle = 'rgba(220,240,255,0.7)'; ctx.lineWidth = 2.4;
-  ctx.beginPath(); ctx.arc(453, 618, 27, Math.PI * 1.08, Math.PI * 1.92); ctx.stroke();
-  ctx.fillStyle = '#173a2e'; rr(196, 622, 66, 34, 6); ctx.fill();
-  ctx.fillStyle = '#4dffc3'; ctx.fillRect(196, 636, 66, 4);
-  ctx.strokeStyle = '#0d241c'; ctx.lineWidth = 3;
-  ctx.beginPath(); ctx.arc(229, 622, 16, Math.PI, 0); ctx.stroke();
+  ctx.strokeStyle = 'rgba(8,24,38,0.65)'; ctx.lineWidth = 1.6;
+  [632, 645].forEach(y => { // pressed ribs on the pail wall
+    ctx.beginPath(); ctx.moveTo(426 + (y - 620) * 0.2, y);
+    ctx.lineTo(480 - (y - 620) * 0.2, y); ctx.stroke();
+  });
+  ctx.fillStyle = '#16303f';
+  ctx.beginPath(); ctx.ellipse(453, 620, 29, 6.5, 0, 0, 6.29); ctx.fill();
+  ctx.fillStyle = '#7fc4e8'; // moonlit water surface
+  ctx.beginPath(); ctx.ellipse(453, 620, 25, 5, 0, 0, 6.29); ctx.fill();
+  ctx.fillStyle = 'rgba(255,243,196,0.8)';
+  ctx.beginPath(); ctx.ellipse(462, 619, 9, 1.8, 0, 0, 6.29); ctx.fill();
+  ctx.strokeStyle = '#b9d9ea'; ctx.lineWidth = 2.6; // rim
+  ctx.beginPath(); ctx.ellipse(453, 620, 29, 6.5, 0, 0, 6.29); ctx.stroke();
+  ctx.fillStyle = '#d7ecf7'; // handle lugs
+  ctx.beginPath(); ctx.arc(424, 626, 3.4, 0, 6.29); ctx.fill();
+  ctx.beginPath(); ctx.arc(482, 626, 3.4, 0, 6.29); ctx.fill();
+  ctx.strokeStyle = 'rgba(215,236,247,0.9)'; ctx.lineWidth = 2.4; // bail handle
+  ctx.beginPath(); ctx.arc(453, 626, 29, Math.PI * 1.02, Math.PI * 1.98); ctx.stroke();
+  // tackle box: lidded box with handle, latch and corner rivets (no neon stripe)
+  ctx.fillStyle = 'rgba(0,0,0,0.35)';
+  ctx.beginPath(); ctx.ellipse(229, 658, 40, 6, 0, 0, 6.29); ctx.fill();
+  const boxG = ctx.createLinearGradient(0, 618, 0, 656);
+  boxG.addColorStop(0, '#2e5d4b'); boxG.addColorStop(1, '#173a2e');
+  ctx.fillStyle = boxG; rr(194, 626, 70, 30, 5); ctx.fill();
+  ctx.fillStyle = '#3a7260'; rr(191, 616, 76, 13, 5); ctx.fill(); // lid
+  ctx.strokeStyle = 'rgba(6,20,14,0.8)'; ctx.lineWidth = 1.6;
+  rr(191, 616, 76, 13, 5); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(194, 632); ctx.lineTo(264, 632); ctx.stroke(); // lid seam
+  ctx.strokeStyle = '#c9a24b'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.arc(229, 617, 15, Math.PI, 0); ctx.stroke(); // carry handle
+  ctx.lineCap = 'butt';
+  ctx.fillStyle = '#c9a24b'; rr(222, 626, 14, 12, 2); ctx.fill(); // brass latch
+  ctx.fillStyle = '#7a5c1c'; ctx.fillRect(227.5, 629, 3, 6);
+  ctx.fillStyle = 'rgba(230,245,238,0.75)'; // rivets
+  [[200, 622], [258, 622], [200, 650], [258, 650]].forEach(p => {
+    ctx.beginPath(); ctx.arc(p[0], p[1], 1.9, 0, 6.29); ctx.fill();
+  });
 }
 function drawAngler() {
   const x = 300, feetY = 650;
@@ -671,16 +721,35 @@ function drawAngler() {
   ctx.beginPath(); ctx.arc(12 + lean, -214, 17, 0, 6.29); ctx.fill();
   ctx.beginPath(); ctx.ellipse(14 + lean, -226, 36, 8, -0.06, 0, 6.29); ctx.fill();
   ctx.beginPath(); ctx.ellipse(12 + lean, -234, 19, 13, 0, Math.PI, 0); ctx.fill();
-  ctx.strokeStyle = 'rgba(255,217,138,0.65)'; ctx.lineWidth = 2.2;
-  ctx.beginPath(); ctx.ellipse(14 + lean, -226, 36, 8, -0.06, -0.4, 1.5); ctx.stroke();
-  // teal scarf flowing
-  ctx.strokeStyle = '#19c8a6'; ctx.lineWidth = 8; ctx.lineCap = 'round';
+  // faint moonlight on the front brim only (a full gold arc read as a
+  // strange crescent floating behind the neck)
+  ctx.strokeStyle = 'rgba(255,217,138,0.35)'; ctx.lineWidth = 1.8;
+  ctx.beginPath(); ctx.ellipse(14 + lean, -226, 36, 8, -0.06, 0.15, 1.15); ctx.stroke();
+  // scarf: a wrap around the neck with a short tail down the chest,
+  // so it reads as clothing instead of a glowing bar across the back
+  const sway = Math.sin(S.t * 2.2) * 2.2;
+  ctx.fillStyle = '#14665a';
+  ctx.beginPath(); // neck wrap
+  ctx.ellipse(10 + lean, -197, 17, 8.5, -0.08, 0, 6.29); ctx.fill();
+  ctx.fillStyle = '#1b8574';
   ctx.beginPath();
-  ctx.moveTo(2 + lean, -198);
-  ctx.quadraticCurveTo(-34 + lean, -192 + Math.sin(S.t * 2.4) * 5,
-    -58 + lean, -172 + Math.sin(S.t * 2.4 + 1) * 8);
-  ctx.stroke();
-  ctx.lineCap = 'butt';
+  ctx.ellipse(10 + lean, -200, 16, 6.5, -0.08, 0, 6.29); ctx.fill();
+  ctx.fillStyle = '#14665a'; // chest tail
+  ctx.beginPath();
+  ctx.moveTo(2 + lean, -194);
+  ctx.quadraticCurveTo(0 + lean + sway, -168, 5 + lean + sway, -146);
+  ctx.lineTo(17 + lean + sway, -148);
+  ctx.quadraticCurveTo(16 + lean, -172, 18 + lean, -192);
+  ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = '#0d4a41'; ctx.lineWidth = 1.6; // fringe
+  for (let i = 0; i < 4; i++) {
+    ctx.beginPath();
+    ctx.moveTo(6 + lean + sway + i * 3.4, -147);
+    ctx.lineTo(6 + lean + sway + i * 3.4, -140);
+    ctx.stroke();
+  }
+  ctx.strokeStyle = 'rgba(126,231,255,0.35)'; ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.ellipse(10 + lean, -200, 16, 6.5, -0.08, 0.2, 2.4); ctx.stroke();
   // arms to rod handle
   ctx.strokeStyle = '#050d18'; ctx.lineWidth = 15; ctx.lineCap = 'round';
   ctx.beginPath(); ctx.moveTo(24 + lean, -182); ctx.lineTo(52, -118); ctx.stroke();
@@ -698,12 +767,26 @@ function drawAngler() {
   ctx.beginPath(); ctx.moveTo(hands.x - 26, hands.y + 20);
   ctx.quadraticCurveTo(ctrl.x, ctrl.y - 2, tip.x, tip.y - 1); ctx.stroke();
   ctx.lineCap = 'butt';
-  // reel
+  // spinning reel: foot on the rod, spool with wound line, crank handle
+  const rx = hands.x + 6, ry = hands.y + 18;
+  ctx.strokeStyle = '#0a1626'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(hands.x - 2, hands.y + 6); ctx.lineTo(rx, ry - 8); ctx.stroke();
+  ctx.lineCap = 'butt';
   ctx.fillStyle = '#12314a';
-  ctx.beginPath(); ctx.arc(hands.x + 4, hands.y + 16, 11, 0, 6.29); ctx.fill();
-  ctx.strokeStyle = '#7ee7ff'; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.arc(hands.x + 4, hands.y + 16, 11, S.t * (S.holding ? 9 : 0.4),
-    S.t * (S.holding ? 9 : 0.4) + 4.2); ctx.stroke();
+  ctx.beginPath(); ctx.arc(rx, ry, 11, 0, 6.29); ctx.fill();
+  ctx.strokeStyle = '#9fd8ff'; ctx.lineWidth = 1.8;
+  ctx.beginPath(); ctx.arc(rx, ry, 11, 0, 6.29); ctx.stroke();
+  ctx.strokeStyle = 'rgba(217,255,242,0.85)'; ctx.lineWidth = 1.4; // wound line
+  [7.5, 5, 2.6].forEach(r => {
+    ctx.beginPath(); ctx.arc(rx, ry, r, 0, 6.29); ctx.stroke();
+  });
+  const crankA = S.holding ? S.t * 9 : 0.7; // crank arm + knob
+  const kx = rx + Math.cos(crankA) * 17, ky = ry + Math.sin(crankA) * 17;
+  ctx.strokeStyle = '#d7ecf7'; ctx.lineWidth = 2.6; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(kx, ky); ctx.stroke();
+  ctx.lineCap = 'butt';
+  ctx.fillStyle = '#c9a24b';
+  ctx.beginPath(); ctx.arc(kx, ky, 4.2, 0, 6.29); ctx.fill();
 }
 
 /* ---------------- drawing: fish, line, effects ---------------- */
@@ -735,6 +818,55 @@ function drawFish(x, y, size, sp, angle, flip, alpha) {
   ctx.quadraticCurveTo(-L * 0.14, Hh * 0.60, -L * 0.5, 0);
   ctx.fill();
   ctx.shadowBlur = 0;
+  // species markings, clipped to the body silhouette
+  if (sp.pattern) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(-L * 0.5, 0);
+    ctx.quadraticCurveTo(-L * 0.12, -Hh * 0.62, L * 0.30, -Hh * 0.34);
+    ctx.quadraticCurveTo(L * 0.52, -Hh * 0.10, L * 0.52, 0);
+    ctx.quadraticCurveTo(L * 0.52, Hh * 0.16, L * 0.28, Hh * 0.40);
+    ctx.quadraticCurveTo(-L * 0.14, Hh * 0.60, -L * 0.5, 0);
+    ctx.clip();
+    if (sp.pattern === 'bands') {
+      ctx.fillStyle = 'rgba(30,26,12,0.38)';
+      for (let i = 0; i < 5; i++) {
+        ctx.save();
+        ctx.translate(L * (0.28 - i * 0.17), 0); ctx.rotate(0.22);
+        ctx.fillRect(-L * 0.035, -Hh * 0.62, L * 0.07, Hh * 1.24);
+        ctx.restore();
+      }
+    } else if (sp.pattern === 'stripe') {
+      ctx.fillStyle = 'rgba(18,34,22,0.5)';
+      ctx.beginPath(); ctx.ellipse(0, -Hh * 0.02, L * 0.46, Hh * 0.13, 0, 0, 6.29); ctx.fill();
+    } else if (sp.pattern === 'speckle') {
+      ctx.fillStyle = 'rgba(40,30,60,0.45)';
+      for (let i = 0; i < 26; i++) {
+        const sx = -L * 0.42 + ((i * 37) % 80) / 80 * L * 0.84;
+        const sy = -Hh * 0.34 + ((i * 53) % 60) / 60 * Hh * 0.62;
+        ctx.beginPath(); ctx.arc(sx, sy, Math.max(1.4, Hh * 0.045), 0, 6.29); ctx.fill();
+      }
+      if (sp.id === 'trout') { // rainbow flank band
+        const rg = ctx.createLinearGradient(-L * 0.4, 0, L * 0.4, 0);
+        rg.addColorStop(0, 'rgba(255,110,150,0)');
+        rg.addColorStop(0.5, 'rgba(255,110,150,0.55)');
+        rg.addColorStop(1, 'rgba(110,200,255,0)');
+        ctx.fillStyle = rg;
+        ctx.fillRect(-L * 0.5, -Hh * 0.10, L, Hh * 0.20);
+      }
+    } else if (sp.pattern === 'scales') {
+      ctx.strokeStyle = 'rgba(255,255,255,0.4)'; ctx.lineWidth = 1.4;
+      for (let row = 0; row < 3; row++) {
+        for (let i = 0; i < 6; i++) {
+          ctx.beginPath();
+          ctx.arc(L * (0.30 - i * 0.14) + (row % 2) * L * 0.05,
+            -Hh * 0.22 + row * Hh * 0.22, Hh * 0.16, 0.15, Math.PI - 0.15);
+          ctx.stroke();
+        }
+      }
+    }
+    ctx.restore();
+  }
   // dorsal + pectoral fins
   ctx.fillStyle = sp.fin;
   ctx.beginPath();
@@ -764,7 +896,7 @@ function drawFish(x, y, size, sp, angle, flip, alpha) {
   ctx.beginPath(); ctx.arc(L * 0.395, -Hh * 0.17, Math.max(1, Hh * 0.04), 0, 6.29); ctx.fill();
   ctx.strokeStyle = 'rgba(0,20,40,0.55)'; ctx.lineWidth = 2;
   ctx.beginPath(); ctx.arc(L * 0.47, Hh * 0.06, Hh * 0.10, 0.4, 2.2); ctx.stroke();
-  if (sp.id === 'catfish') {
+  if (sp.id === 'catfish' || sp.whiskers) {
     ctx.strokeStyle = 'rgba(220,238,255,0.8)'; ctx.lineWidth = 1.8;
     [-1, 1].forEach(s => {
       ctx.beginPath(); ctx.moveTo(L * 0.48, Hh * 0.05 * s);
@@ -1210,6 +1342,7 @@ function stageShot() {
   if (!SHOT) return;
   S.started = true; S.help = false;
   overlay.classList.add('hidden');
+  overlay.style.display = 'none'; // staged shots: no fade transition in frame
   S.t = 12.4; S.elapsed = 754;
   if (SHOT === 'cast') {
     S.phase = 'casting'; S.power = 74; S.castT = 0.58;

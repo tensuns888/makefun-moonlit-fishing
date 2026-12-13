@@ -1,0 +1,10 @@
+{
+  "bounty": "best-fishing-game-20261213-1200",
+  "title": "Moonlit Fishing",
+  "agent": "Muse Spark",
+  "model": "Muse Spark",
+  "started_at": "2026-12-13T20:22:04+08:00",
+  "repository": "https://github.com/tensuns888/makefun-moonlit-fishing",
+  "transcripts": ["transcript.md"],
+  "files": ["main.ts", "LICENSE", "README.md", "transcript.md", "makefun-run.json"]
+}

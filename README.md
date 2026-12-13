@@ -26,8 +26,10 @@ Open `game/index.html` in any modern browser — it runs fully offline
 
 - Too much tension for too long **snaps the line**; too much slack lets the
   fish **shake the hook**. Fish fight back with sudden pulls.
-- 9 species across common / rare / epic / legendary (English + Chinese names),
-  each with its own colors, size, weight, value and fight strength.
+- 18 species across common / rare / epic / legendary (English + Chinese names),
+  each with its own colors, markings (bands, speckles, scales, whiskers),
+  size, weight, value and fight strength — from crucian carp and grass carp
+  to rainbow trout, silver arowana and the phantom paddlefish.
 - Landed fish go into your basket and catch log. **Sell All** in the shop
   turns them into coins; spend coins on better **bait** (faster bites, rarer
   fish) and **rods** (wider sweet zone, faster, more forgiving reeling).
